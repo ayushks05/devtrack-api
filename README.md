@@ -39,5 +39,5 @@ See the `src/` directory for application code.
 Clone the repository:
 
 ```bash
-git clone 
+git clone https://github.com/ayushks05/devtrack-api.git
 cd devtrack-api
