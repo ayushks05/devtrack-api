@@ -1,10 +1,5 @@
 import connectDB from './config/db.js'
-import dotenv from 'dotenv'
-import express from 'express'
-
-dotenv.config({path: './.env'})
-
-const app = express()
+import { app } from './app.js'
 
 connectDB()
 .then(() => {
