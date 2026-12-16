@@ -17,7 +17,7 @@ const userSchema = new mongoose.Schema(
         "Username can contain only letters, numbers and underscores",
       ],
     },
-    fullname: {
+    fullName: {
       type: String,
       required: [true, "fullname is required"],
       trim: true,
