@@ -1,6 +1,6 @@
 import { asyncHandler } from "../utils/asyncHandler.js";
 import User from "../models/user.model.js";
-import bcrypt from 'bcrypt';
+import bcrypt from "bcrypt";
 
 const registerUser = asyncHandler(async (req, res) => {
   const { fullName, username, email, password } = req.body || {};
@@ -51,61 +51,51 @@ const loginUser = asyncHandler(async (req, res) => {
   const loginIdentifier = identifier || username || email;
 
   if (
-        typeof loginIdentifier !== "string" ||
-        !loginIdentifier.trim() ||
-        typeof password !== "string" ||
-        !password
-    ) {
-        return res.status(400).json({
-            success: false,
-            message: "Username/email and password are required",
-        });
-    }
+    typeof loginIdentifier !== "string" ||
+    !loginIdentifier.trim() ||
+    typeof password !== "string" ||
+    !password
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Username/email and password are required",
+    });
+  }
 
   const normalizedIdentifier = loginIdentifier.trim().toLowerCase();
 
   const user = await User.findOne({
-    $or: 
-      [
-        {username: normalizedIdentifier},
-        {email: normalizedIdentifier}
-      ]
+    $or: [{ username: normalizedIdentifier }, { email: normalizedIdentifier }],
   }).select("+password");
 
   if (!user) {
-    return res
-      .status(401)
-      .json({
-        success: false,
-        message: "User does not exist"
-      })
+    return res.status(401).json({
+      success: false,
+      message: "User does not exist",
+    });
   }
 
   //is account active or not
   if (!user.isactive) {
-    return res
-      .status(403)
-      .json({
-        success: false,
-        message: "Your account is inactive"
-      })
+    return res.status(403).json({
+      success: false,
+      message: "Your account is inactive",
+    });
   }
 
-  const ispasswordValid = await user.isPasswordCorrect(password)
+  const ispasswordValid = await user.isPasswordCorrect(password);
 
   if (!ispasswordValid) {
-    return res
-      .status(401)
-      .json({
-        success: false,
-        message: "Invalid user credentials"
-      })
+    return res.status(401).json({
+      success: false,
+      message: "Invalid user credentials",
+    });
   }
 
   const accessToken = user.generateAccessToken();
   const refreshToken = user.generateRefreshToken();
 
-  user.refreshToken = await bcrypt.hash(refreshToken, 12)
+  user.refreshToken = await bcrypt.hash(refreshToken, 12);
   user.lastLoginAt = new Date();
 
   await user.save();
@@ -115,23 +105,23 @@ const loginUser = asyncHandler(async (req, res) => {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
-    maxAge: 7 * 24 * 60 * 60 * 1000
-  }
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  };
 
-  res.cookie("refreshToken",refreshToken , cookiesOptions);
+  res.cookie("refreshToken", refreshToken, cookiesOptions);
 
   return res.status(200).json({
     success: true,
     message: "User login successfully",
     data: {
       user: {
-                _id: user._id,
-                username: user.username,
-                fullName: user.fullName,
-                email: user.email,
-                avatar: user.avatar,
-            },
-            accessToken,
+        _id: user._id,
+        username: user.username,
+        fullName: user.fullName,
+        email: user.email,
+        avatar: user.avatar,
+      },
+      accessToken,
     },
   });
 });
