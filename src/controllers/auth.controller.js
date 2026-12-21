@@ -126,4 +126,14 @@ const loginUser = asyncHandler(async (req, res) => {
   });
 });
 
-export { registerUser, loginUser };
+const getCurrentUser = asyncHandler(async (req, res, next) => {
+  return res.status(200).json({
+    success: true,
+    message: "User profile fetched successfully",
+    data: {
+      user: req.user,
+    },
+  });
+});
+
+export { registerUser, loginUser, getCurrentUser };
